@@ -1,0 +1,90 @@
+---
+name: spring-api-patterns
+description: Conventions for building Java REST APIs with Spring Boot — package layout (controller, service, repository, vo/dto, config, advice, interceptor, cron, procedures, entity) and use of shared libraries of entities, VOs/DTOs and clients detected via @EntityScan and scanBasePackages. Use when creating a new Spring API; when adding an endpoint, service, repository, JPA entity, VO/DTO, scheduled job or configuration to an existing API; or when deciding which package or which shared library a class belongs in. Works in English and Portuguese, so also use for requests such as "criar uma API Spring", "novo endpoint", "nova entidade", "job agendado", "em que pacote/lib fica essa classe", "padrões de API Spring".
+---
+
+# Spring API patterns
+
+A guide to keeping every Spring Boot API shaped the same way: whoever opens a new API should find each thing where they would find it in any other one.
+
+## Language
+
+This skill is written in English, but the conversation and the code each keep their own language:
+
+- **Reply in the user's language.** If the user writes in Portuguese, answer, explain and ask in Portuguese; if in English, in English. Don't switch because this guide is in English. When answering in Portuguese, use the Portuguese terms in the table below.
+- **Javadoc follows the conversation.** The class Javadoc you write goes in the language the user is chatting in: Portuguese chat, Portuguese Javadoc; English chat, English Javadoc.
+- **Names follow the project.** Class, method and variable names, log messages and message codes use the language already used in the project, whatever the chat language, so the codebase doesn't end up with mixed naming. A user chatting in English about a Portuguese-named codebase gets `ExemploService.buscarPorId` with an English Javadoc. In a new project with no code yet, ask which language to use for names, or follow the shared libraries if there are any.
+- **Package names are fixed** in both languages: `controller`, `service`, `repository`, `vo`/`dto`, `config`, `advice`, `interceptor`, `cron`, `procedures`, `entity`. They are never translated (no `servico`, `entidade`, `services`).
+
+The [examples/](examples/api/exemplo/) have Portuguese identifiers and English Javadoc. Copy their **structure** (annotations, injection, logging, Javadoc placement), not their language: apply the two rules above to decide the language of what you write.
+
+## Comments
+
+**The only comment in a class is its Javadoc, at the top, above the annotations** (`@RestController`, `@Service`…). It says what the class is and, when needed, why it exists in that shape.
+
+Don't write anything else: no `//` comments, no Javadoc on methods, fields or constants, no trailing comments at the end of a line. Code explains itself through clear names. If a developer needs a specific note somewhere, they add it themselves. When editing an existing class, leave the comments already there alone, and don't add new ones.
+
+```java
+/** Business rules for the examples CRUD. */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ExemploService {
+    ...
+}
+```
+
+| English | Português |
+|---|---|
+| shared library | lib compartilhada |
+| main class | classe principal |
+| base package | pacote base |
+| entity | entidade |
+| scheduled job | job agendado |
+| message code | código de mensagem |
+| stored procedure | procedure |
+| subpackage by topic | subpacote por assunto |
+
+## Before writing code
+
+1. **Read the main class**, the one annotated with `@SpringBootApplication`. The packages in `scanBasePackages` and `@EntityScan` that are not the API's own base package point to **shared libraries**: of entities, of POJOs (VOs/DTOs), of clients, of utilities. They decide where a new class should live. See [Shared libraries](references/package-structure.md#shared-libraries-reading-entityscan-and-scanbasepackages).
+2. **Confirm in the build** (`build.gradle`, `settings.gradle` or `pom.xml`) which dependency provides each of those packages.
+3. **List the packages that already exist.** In an existing API, **its structure wins**: follow what is already there, including the name of the POJO package (`vo` or `dto`), and use this guide to decide where new things go.
+4. Check the reference for the topic:
+
+| Topic | Reference |
+|---|---|
+| Package structure, role of each package, shared libraries, when to create `entity` | [references/package-structure.md](references/package-structure.md) |
+
+The [examples/](examples/api/exemplo/) folder holds a sample API (`api.exemplo`, which uses the fictitious libraries `lib.exemplo.*`) built around a single generic resource, `Exemplo`, with a full CRUD (list, read, create, update, delete), in the same package tree. When writing new examples, keep them domain-neutral: no names that reveal a real business. When creating a class of some kind, open the example in the matching package and follow the same shape: annotations, injection, logging, Javadoc.
+
+## Structure summary
+
+Every package sits directly under the application's base package (the main class's package):
+
+```
+<base.package>/
+├── advice/        centralized exception handling (@RestControllerAdvice)
+├── config/        @Configuration classes (CORS, MVC, messages, scheduling)
+├── controller/    REST endpoints (@RestController), thin; turns entities into VOs via vo/
+├── cron/          scheduled jobs (@Scheduled)
+├── entity/        JPA entities, ONLY if there is no entity library
+├── interceptor/   HandlerInterceptor (authentication, auditing)
+├── procedures/    stored procedure calls (SimpleJdbcCall): the only JDBC allowed
+├── repository/    JpaRepository interfaces: the only way to reach the database
+├── service/       business rules; @Transactional only on entry methods (writes: rollbackFor = Throwable.class; reads: readOnly = true)
+├── vo/ or dto/    API input and output records (one name per project), each with a static de(entity)
+└── <Name>Application.java
+```
+
+### Where each class goes when there are shared libraries
+
+| Kind of class | Is there a library for it in `@EntityScan` / `scanBasePackages`? | Where it goes |
+|---|---|---|
+| JPA entity | Yes (library in `@EntityScan`) | In the library. Don't create `entity` |
+| JPA entity | No, and there is no `@EntityScan` | `<base.package>/entity` |
+| VO/DTO shared between services | Yes (VO/DTO library) | In the library |
+| VO/DTO used only by this API | Either way | `<base.package>/vo` (or `dto`) |
+| Client for another service | Yes (client library) | In the library |
+
+Changing a shared library requires publishing a new version of it before the API goes up in a shared environment. Details and mixed cases in [references/package-structure.md](references/package-structure.md).

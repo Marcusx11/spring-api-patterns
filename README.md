@@ -1,0 +1,211 @@
+# spring-api-patterns
+
+A [Claude Code](https://claude.com/claude-code) skill that keeps Java Spring Boot REST APIs built the same way: same packages, same layering rules, same way of handling transactions, errors and VOs.
+
+**[English](#english) · [Português](#português)**
+
+---
+
+## English
+
+### What it is
+
+`spring-api-patterns` is a skill: a folder with instructions (`SKILL.md`), a reference document and a sample API. Claude Code loads it on its own when you ask for something it covers, such as creating a Spring API, adding an endpoint, service, repository, entity, VO/DTO or scheduled job, or asking which package a class belongs in.
+
+It works in English and Portuguese: Claude replies in the language you write in.
+
+### Install it in your project (recommended)
+
+Install the skill **in the project**, not globally. Claude Code reads the name and description of every available skill into context at the start of each session. Global skills load into every project, even ones with no Spring API. A project-scoped skill only loads where it applies, and it is versioned with the code, so the whole team gets the same rules.
+
+From the root of your Spring API:
+
+```bash
+git clone https://github.com/Marcusx11/spring-api-patterns.git /tmp/spring-api-patterns
+mkdir -p .claude/skills
+cp -r /tmp/spring-api-patterns/skills/spring-api-patterns .claude/skills/
+```
+
+On Windows (PowerShell):
+
+```powershell
+git clone https://github.com/Marcusx11/spring-api-patterns.git $env:TEMP\spring-api-patterns
+New-Item -ItemType Directory -Force .claude\skills | Out-Null
+Copy-Item -Recurse $env:TEMP\spring-api-patterns\skills\spring-api-patterns .claude\skills\
+```
+
+The result is `.claude/skills/spring-api-patterns/SKILL.md` in your API. Commit the `.claude/skills` folder so everyone on the team has it.
+
+**Global install (not recommended):** copy the same folder to `~/.claude/skills/` to make it available in every project.
+
+### How to use it
+
+Open Claude Code in the API's folder and ask normally. The skill loads when the request matches:
+
+- "Create a CRUD endpoint for `Produto`"
+- "Add a scheduled job that deactivates old records"
+- "Where should this new entity go?"
+- "Crie um service que duplica um `Exemplo`" (Portuguese works too)
+
+You can also invoke it explicitly with `/spring-api-patterns`. To check that Claude Code sees it, type `/` and look for it in the list.
+
+Before writing code, the skill makes Claude read the main class (`@SpringBootApplication`, `@EntityScan`, `scanBasePackages`) and the build file to find the shared libraries, and follow the structure the API already has.
+
+### Architecture patterns
+
+**Packages**, all directly under the base package:
+
+```
+<base.package>/
+├── advice/        centralized exception handling (@RestControllerAdvice)
+├── config/        @Configuration classes (CORS, MVC, messages, scheduling)
+├── controller/    REST endpoints, thin; turn entities into VOs
+├── cron/          scheduled jobs (@Scheduled + ShedLock), delegate to a service
+├── entity/        JPA entities, only if there is no shared entity library
+├── interceptor/   HandlerInterceptor (authentication, auditing)
+├── procedures/    stored procedure calls (SimpleJdbcCall)
+├── repository/    JpaRepository interfaces
+├── service/       business rules and transactions
+└── vo/ or dto/    request/response records, one name per project
+```
+
+**Rules:**
+
+| Topic | Rule |
+|---|---|
+| Shared libraries | Read `@EntityScan` / `scanBasePackages`. Entities, shared VOs and clients go in their library, not in the API |
+| Controller | Logs, calls the service, converts the returned entity to a VO, returns `ResponseEntity`. No business rules, no repository |
+| Service return | Always returns **entities**, to the controller or to another service |
+| Transactions | `@Transactional` only on the service method the controller (or cron) calls. Create/update/delete: `rollbackFor = Throwable.class`. Reads: `readOnly = true` only |
+| Called services | No `@Transactional` and never save. They build and validate entities inside the caller's transaction |
+| Saving | Only the entry method saves, once per root entity, with `repository.save`. Related entities are persisted by Hibernate cascade |
+| Database access | Only through `JpaRepository` (derived queries, JPQL `@Query`, `@Modifying` for bulk updates). No `JdbcTemplate` or plain JDBC. The only exception: stored procedures in `procedures/` |
+| VOs | Java `record`s. Conversion is a static `de(entity)` method in the VO itself (returns `null` for `null`), plus `deLista(list)` for collections. No mapper classes |
+| Errors | Throw `ResponseStatusException` with a **message code** (`"exemplo.nao.encontrado"`), never text. The advice resolves it from `mensagens.properties` |
+| Comments | Only the class Javadoc, above the annotations. No `//`, no method or field Javadoc |
+| Language | Javadoc follows the chat language; names, logs and message codes follow the project's language |
+
+The full rules, with the reasons behind them, are in [`references/package-structure.md`](skills/spring-api-patterns/references/package-structure.md).
+
+### The code examples
+
+[`skills/spring-api-patterns/examples/`](skills/spring-api-patterns/examples/api/exemplo/) holds a sample API (`api.exemplo`) with one generic resource, `Exemplo`, and a full CRUD. It uses fictitious shared libraries (`lib.exemplo.*`), so it doesn't compile on its own: it is a reference to copy from, not a project to run.
+
+| To write a… | Start from |
+|---|---|
+| Main class | [`ApiExemploApplication.java`](skills/spring-api-patterns/examples/api/exemplo/ApiExemploApplication.java) |
+| Controller (CRUD, pagination, public route) | [`controller/ExemploController.java`](skills/spring-api-patterns/examples/api/exemplo/controller/ExemploController.java) |
+| Service (transactions, validation, message codes) | [`service/ExemploService.java`](skills/spring-api-patterns/examples/api/exemplo/service/ExemploService.java) |
+| Service called by another service (no transaction, cascade) | [`service/ItemExemploService.java`](skills/spring-api-patterns/examples/api/exemplo/service/ItemExemploService.java) |
+| Repository | [`repository/ExemploRepository.java`](skills/spring-api-patterns/examples/api/exemplo/repository/ExemploRepository.java) |
+| VO record with `de(entity)` | [`vo/ExemploVO.java`](skills/spring-api-patterns/examples/api/exemplo/vo/ExemploVO.java), [`vo/ItemExemploVO.java`](skills/spring-api-patterns/examples/api/exemplo/vo/ItemExemploVO.java) |
+| Exception handling | [`advice/RestResponseEntityExceptionHandler.java`](skills/spring-api-patterns/examples/api/exemplo/advice/RestResponseEntityExceptionHandler.java), [`vo/ApiError.java`](skills/spring-api-patterns/examples/api/exemplo/vo/ApiError.java) |
+| Configuration | [`config/`](skills/spring-api-patterns/examples/api/exemplo/config/) |
+| Scheduled job | [`cron/CronExemplo.java`](skills/spring-api-patterns/examples/api/exemplo/cron/CronExemplo.java) |
+| Interceptor | [`interceptor/AutenticacaoTokenInterceptor.java`](skills/spring-api-patterns/examples/api/exemplo/interceptor/AutenticacaoTokenInterceptor.java) |
+| Stored procedure | [`procedures/ConsultaSituacaoExemploProcedure.java`](skills/spring-api-patterns/examples/api/exemplo/procedures/ConsultaSituacaoExemploProcedure.java) |
+
+The examples use Portuguese identifiers and English Javadoc. Copy their structure; in your project, names follow the project's language.
+
+---
+
+## Português
+
+### O que é
+
+`spring-api-patterns` é uma skill: uma pasta com instruções (`SKILL.md`), um documento de referência e uma API de exemplo. O Claude Code carrega a skill sozinho quando você pede algo que ela cobre, como criar uma API Spring, adicionar endpoint, service, repository, entidade, VO/DTO ou job agendado, ou perguntar em que pacote uma classe deve ficar.
+
+Funciona em português e em inglês: o Claude responde no idioma em que você escreve.
+
+### Instale no projeto (recomendado)
+
+Instale a skill **no projeto**, não globalmente. No início de cada sessão, o Claude Code coloca no contexto o nome e a descrição de todas as skills disponíveis. Skills globais entram em todos os projetos, mesmo nos que não têm API Spring. Uma skill no escopo do projeto só carrega onde faz sentido e fica versionada junto com o código, então o time inteiro trabalha com as mesmas regras.
+
+Na raiz da sua API Spring:
+
+```bash
+git clone https://github.com/Marcusx11/spring-api-patterns.git /tmp/spring-api-patterns
+mkdir -p .claude/skills
+cp -r /tmp/spring-api-patterns/skills/spring-api-patterns .claude/skills/
+```
+
+No Windows (PowerShell):
+
+```powershell
+git clone https://github.com/Marcusx11/spring-api-patterns.git $env:TEMP\spring-api-patterns
+New-Item -ItemType Directory -Force .claude\skills | Out-Null
+Copy-Item -Recurse $env:TEMP\spring-api-patterns\skills\spring-api-patterns .claude\skills\
+```
+
+O resultado é `.claude/skills/spring-api-patterns/SKILL.md` dentro da sua API. Faça commit da pasta `.claude/skills` para todo o time ter a skill.
+
+**Instalação global (não recomendada):** copie a mesma pasta para `~/.claude/skills/` para ela ficar disponível em todos os projetos.
+
+### Como usar
+
+Abra o Claude Code na pasta da API e peça normalmente. A skill carrega quando o pedido se encaixa:
+
+- "Crie um CRUD para `Produto`"
+- "Adicione um job agendado que inative registros antigos"
+- "Onde fica essa entidade nova?"
+- "Create a service that duplicates an `Exemplo`" (inglês também funciona)
+
+Também dá para chamar direto com `/spring-api-patterns`. Para conferir se o Claude Code está enxergando a skill, digite `/` e procure por ela na lista.
+
+Antes de escrever código, a skill faz o Claude ler a classe principal (`@SpringBootApplication`, `@EntityScan`, `scanBasePackages`) e o arquivo de build para achar as libs compartilhadas, e seguir a estrutura que a API já tem.
+
+### Padrões de arquitetura
+
+**Pacotes**, todos direto sob o pacote base:
+
+```
+<pacote.base>/
+├── advice/        tratamento centralizado de exceções (@RestControllerAdvice)
+├── config/        classes @Configuration (CORS, MVC, mensagens, agendamento)
+├── controller/    endpoints REST, finos; convertem entidades em VOs
+├── cron/          jobs agendados (@Scheduled + ShedLock), delegam a um service
+├── entity/        entidades JPA, só se não houver lib de entidades
+├── interceptor/   HandlerInterceptor (autenticação, auditoria)
+├── procedures/    chamadas de stored procedures (SimpleJdbcCall)
+├── repository/    interfaces JpaRepository
+├── service/       regras de negócio e transações
+└── vo/ ou dto/    records de entrada e saída, um nome só por projeto
+```
+
+**Regras:**
+
+| Assunto | Regra |
+|---|---|
+| Libs compartilhadas | Ler `@EntityScan` / `scanBasePackages`. Entidades, VOs compartilhados e clients ficam na lib, não na API |
+| Controller | Loga, chama o service, converte a entidade retornada em VO e devolve `ResponseEntity`. Sem regra de negócio, sem repository |
+| Retorno do service | Sempre devolve **entidades**, para o controller ou para outro service |
+| Transações | `@Transactional` só no método do service chamado pelo controller (ou cron). Criar/editar/excluir: `rollbackFor = Throwable.class`. Leitura: só `readOnly = true` |
+| Services chamados | Sem `@Transactional` e nunca salvam. Montam e validam entidades dentro da transação de quem chamou |
+| Salvar | Só o método de entrada salva, uma vez por entidade raiz, com `repository.save`. Entidades relacionadas vão pelo cascade do Hibernate |
+| Acesso a banco | Só via `JpaRepository` (query derivada, `@Query` em JPQL, `@Modifying` para update em lote). Sem `JdbcTemplate` nem JDBC puro. Única exceção: stored procedures em `procedures/` |
+| VOs | `record`s do Java. A conversão é um método estático `de(entidade)` no próprio VO (devolve `null` para `null`), mais `deLista(lista)` para coleções. Sem classes de mapper |
+| Erros | Lançar `ResponseStatusException` com **código de mensagem** (`"exemplo.nao.encontrado"`), nunca texto. O advice resolve pelo `mensagens.properties` |
+| Comentários | Só o Javadoc da classe, acima das anotações. Sem `//`, sem Javadoc de método ou campo |
+| Idioma | O Javadoc segue o idioma do chat; nomes, logs e códigos de mensagem seguem o idioma do projeto |
+
+As regras completas, com o motivo de cada uma, estão em [`references/package-structure.md`](skills/spring-api-patterns/references/package-structure.md) (em inglês).
+
+### Os exemplos de código
+
+[`skills/spring-api-patterns/examples/`](skills/spring-api-patterns/examples/api/exemplo/) tem uma API de exemplo (`api.exemplo`) com um recurso genérico, `Exemplo`, e um CRUD completo. Ela usa libs compartilhadas fictícias (`lib.exemplo.*`), então não compila sozinha: é uma referência para copiar, não um projeto para rodar.
+
+| Para escrever… | Comece por |
+|---|---|
+| Classe principal | [`ApiExemploApplication.java`](skills/spring-api-patterns/examples/api/exemplo/ApiExemploApplication.java) |
+| Controller (CRUD, paginação, rota pública) | [`controller/ExemploController.java`](skills/spring-api-patterns/examples/api/exemplo/controller/ExemploController.java) |
+| Service (transações, validação, códigos de mensagem) | [`service/ExemploService.java`](skills/spring-api-patterns/examples/api/exemplo/service/ExemploService.java) |
+| Service chamado por outro service (sem transação, cascade) | [`service/ItemExemploService.java`](skills/spring-api-patterns/examples/api/exemplo/service/ItemExemploService.java) |
+| Repository | [`repository/ExemploRepository.java`](skills/spring-api-patterns/examples/api/exemplo/repository/ExemploRepository.java) |
+| VO record com `de(entidade)` | [`vo/ExemploVO.java`](skills/spring-api-patterns/examples/api/exemplo/vo/ExemploVO.java), [`vo/ItemExemploVO.java`](skills/spring-api-patterns/examples/api/exemplo/vo/ItemExemploVO.java) |
+| Tratamento de exceções | [`advice/RestResponseEntityExceptionHandler.java`](skills/spring-api-patterns/examples/api/exemplo/advice/RestResponseEntityExceptionHandler.java), [`vo/ApiError.java`](skills/spring-api-patterns/examples/api/exemplo/vo/ApiError.java) |
+| Configuração | [`config/`](skills/spring-api-patterns/examples/api/exemplo/config/) |
+| Job agendado | [`cron/CronExemplo.java`](skills/spring-api-patterns/examples/api/exemplo/cron/CronExemplo.java) |
+| Interceptor | [`interceptor/AutenticacaoTokenInterceptor.java`](skills/spring-api-patterns/examples/api/exemplo/interceptor/AutenticacaoTokenInterceptor.java) |
+| Stored procedure | [`procedures/ConsultaSituacaoExemploProcedure.java`](skills/spring-api-patterns/examples/api/exemplo/procedures/ConsultaSituacaoExemploProcedure.java) |
+
+Os exemplos usam identificadores em português e Javadoc em inglês. Copie a estrutura; no seu projeto, os nomes seguem o idioma do projeto.
