@@ -1,6 +1,6 @@
 # spring-api-patterns
 
-A [Claude Code](https://claude.com/claude-code) skill that keeps Java Spring Boot REST APIs built the same way: same packages, same layering rules, same way of handling transactions, errors and VOs.
+A [Claude Code](https://claude.com/claude-code) plugin with a skill that keeps Java Spring Boot REST APIs built the same way: same packages, same layering rules, same way of handling transactions, errors and VOs.
 
 **[English](#english) · [Português](#português)**
 
@@ -16,27 +16,51 @@ It works in English and Portuguese: Claude replies in the language you write in.
 
 ### Install it in your project (recommended)
 
-Install the skill **in the project**, not globally. Claude Code reads the name and description of every available skill into context at the start of each session. Global skills load into every project, even ones with no Spring API. A project-scoped skill only loads where it applies, and it is versioned with the code, so the whole team gets the same rules.
+The repository is a Claude Code **plugin** and its own **marketplace**, so installing and updating are one command each.
 
-From the root of your Spring API:
+Install it **in the project** (`--scope project`), not globally. Claude Code reads the name and description of every available skill into context at the start of each session. A global install loads it into every project, even ones with no Spring API. At project scope it only loads where it applies, and the install is recorded in the project's `.claude/settings.json`, which goes into git with the code.
+
+From the root of your Spring API, in a terminal:
 
 ```bash
-git clone https://github.com/Marcusx11/spring-api-patterns.git /tmp/spring-api-patterns
-mkdir -p .claude/skills
-cp -r /tmp/spring-api-patterns/skills/spring-api-patterns .claude/skills/
+claude plugin marketplace add Marcusx11/spring-api-patterns
+claude plugin install spring-api-patterns@spring-api-patterns-marketplace --scope project
 ```
 
-On Windows (PowerShell):
+Or inside a Claude Code session (Claude Code 2.1.275 or later), in one step:
 
-```powershell
-git clone https://github.com/Marcusx11/spring-api-patterns.git $env:TEMP\spring-api-patterns
-New-Item -ItemType Directory -Force .claude\skills | Out-Null
-Copy-Item -Recurse $env:TEMP\spring-api-patterns\skills\spring-api-patterns .claude\skills\
+```text
+/plugin install spring-api-patterns --marketplace Marcusx11/spring-api-patterns
 ```
 
-The result is `.claude/skills/spring-api-patterns/SKILL.md` in your API. Commit the `.claude/skills` folder so everyone on the team has it.
+and choose **Install for all collaborators on this repository (project scope)**.
 
-**Global install (not recommended):** copy the same folder to `~/.claude/skills/` to make it available in every project.
+Commit the change to `.claude/settings.json`. Each teammate still runs the install command once in their own clone: the settings file turns the plugin on for the project, but doesn't download it to their machine.
+
+**Global install (not recommended):** the same `claude plugin install` command with `--scope user`.
+
+### Updating
+
+Every commit pushed to `main` is a new version. To get it:
+
+```bash
+claude plugin marketplace update spring-api-patterns-marketplace
+```
+
+or `/plugin` → **Marketplaces** → `spring-api-patterns-marketplace` → **Update marketplace**. In a session that is already open, run `/reload-plugins` afterwards; new sessions pick it up on their own.
+
+**Automatic updates** are off by default for this marketplace, as for any marketplace outside Anthropic's. Turn them on in `/plugin` → **Marketplaces** → `spring-api-patterns-marketplace`, or for the whole team in the project's `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "spring-api-patterns-marketplace": {
+      "source": { "source": "github", "repo": "Marcusx11/spring-api-patterns" },
+      "autoUpdate": true
+    }
+  }
+}
+```
 
 ### How to use it
 
@@ -47,7 +71,7 @@ Open Claude Code in the API's folder and ask normally. The skill loads when the 
 - "Where should this new entity go?"
 - "Crie um service que duplica um `Exemplo`" (Portuguese works too)
 
-You can also invoke it explicitly with `/spring-api-patterns`. To check that Claude Code sees it, type `/` and look for it in the list.
+You can also invoke it explicitly with `/spring-api-patterns:spring-api-patterns` (plugin skills are prefixed with the plugin name). To check that Claude Code sees it, type `/` and look for it in the list.
 
 Before writing code, the skill makes Claude read the main class (`@SpringBootApplication`, `@EntityScan`, `scanBasePackages`) and the build file to find the shared libraries, and follow the structure the API already has.
 
@@ -120,27 +144,51 @@ Funciona em português e em inglês: o Claude responde no idioma em que você es
 
 ### Instale no projeto (recomendado)
 
-Instale a skill **no projeto**, não globalmente. No início de cada sessão, o Claude Code coloca no contexto o nome e a descrição de todas as skills disponíveis. Skills globais entram em todos os projetos, mesmo nos que não têm API Spring. Uma skill no escopo do projeto só carrega onde faz sentido e fica versionada junto com o código, então o time inteiro trabalha com as mesmas regras.
+O repositório é um **plugin** do Claude Code e também o seu próprio **marketplace**, então instalar e atualizar é um comando cada.
 
-Na raiz da sua API Spring:
+Instale **no projeto** (`--scope project`), não globalmente. No início de cada sessão, o Claude Code coloca no contexto o nome e a descrição de todas as skills disponíveis. Instalada globalmente, a skill entra em todos os projetos, mesmo nos que não têm API Spring. No escopo do projeto, ela só carrega onde faz sentido, e a instalação fica registrada no `.claude/settings.json` do projeto, que vai para o git junto com o código.
+
+Na raiz da sua API Spring, no terminal:
 
 ```bash
-git clone https://github.com/Marcusx11/spring-api-patterns.git /tmp/spring-api-patterns
-mkdir -p .claude/skills
-cp -r /tmp/spring-api-patterns/skills/spring-api-patterns .claude/skills/
+claude plugin marketplace add Marcusx11/spring-api-patterns
+claude plugin install spring-api-patterns@spring-api-patterns-marketplace --scope project
 ```
 
-No Windows (PowerShell):
+Ou dentro de uma sessão do Claude Code (versão 2.1.275 ou mais nova), num passo só:
 
-```powershell
-git clone https://github.com/Marcusx11/spring-api-patterns.git $env:TEMP\spring-api-patterns
-New-Item -ItemType Directory -Force .claude\skills | Out-Null
-Copy-Item -Recurse $env:TEMP\spring-api-patterns\skills\spring-api-patterns .claude\skills\
+```text
+/plugin install spring-api-patterns --marketplace Marcusx11/spring-api-patterns
 ```
 
-O resultado é `.claude/skills/spring-api-patterns/SKILL.md` dentro da sua API. Faça commit da pasta `.claude/skills` para todo o time ter a skill.
+e escolha **Install for all collaborators on this repository (project scope)**.
 
-**Instalação global (não recomendada):** copie a mesma pasta para `~/.claude/skills/` para ela ficar disponível em todos os projetos.
+Faça commit da alteração no `.claude/settings.json`. Cada pessoa do time ainda roda o comando de instalação uma vez no próprio clone: o arquivo de configuração liga o plugin no projeto, mas não baixa ele na máquina de ninguém.
+
+**Instalação global (não recomendada):** o mesmo `claude plugin install` com `--scope user`.
+
+### Atualizando
+
+Cada commit enviado para o `main` é uma versão nova. Para receber:
+
+```bash
+claude plugin marketplace update spring-api-patterns-marketplace
+```
+
+ou `/plugin` → **Marketplaces** → `spring-api-patterns-marketplace` → **Update marketplace**. Numa sessão que já está aberta, rode `/reload-plugins` depois; sessões novas já pegam a versão nova sozinhas.
+
+A **atualização automática** vem desligada neste marketplace, como em qualquer marketplace que não seja da Anthropic. Ligue em `/plugin` → **Marketplaces** → `spring-api-patterns-marketplace`, ou para o time inteiro no `.claude/settings.json` do projeto:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "spring-api-patterns-marketplace": {
+      "source": { "source": "github", "repo": "Marcusx11/spring-api-patterns" },
+      "autoUpdate": true
+    }
+  }
+}
+```
 
 ### Como usar
 
@@ -151,7 +199,7 @@ Abra o Claude Code na pasta da API e peça normalmente. A skill carrega quando o
 - "Onde fica essa entidade nova?"
 - "Create a service that duplicates an `Exemplo`" (inglês também funciona)
 
-Também dá para chamar direto com `/spring-api-patterns`. Para conferir se o Claude Code está enxergando a skill, digite `/` e procure por ela na lista.
+Também dá para chamar direto com `/spring-api-patterns:spring-api-patterns` (skills de plugin levam o nome do plugin como prefixo). Para conferir se o Claude Code está enxergando a skill, digite `/` e procure por ela na lista.
 
 Antes de escrever código, a skill faz o Claude ler a classe principal (`@SpringBootApplication`, `@EntityScan`, `scanBasePackages`) e o arquivo de build para achar as libs compartilhadas, e seguir a estrutura que a API já tem.
 

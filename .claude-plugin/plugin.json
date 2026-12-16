@@ -1,0 +1,9 @@
+{
+  "name": "spring-api-patterns",
+  "description": "Conventions for building Java Spring Boot REST APIs: package layout, shared libraries, transactions, JpaRepository-only data access, record VOs and a generic example API.",
+  "author": {
+    "name": "Marcusx11"
+  },
+  "repository": "https://github.com/Marcusx11/spring-api-patterns",
+  "keywords": ["spring", "spring-boot", "java", "rest-api", "architecture"]
+}

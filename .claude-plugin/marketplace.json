@@ -1,0 +1,14 @@
+{
+  "name": "spring-api-patterns-marketplace",
+  "description": "Marketplace for the spring-api-patterns plugin.",
+  "owner": {
+    "name": "Marcusx11"
+  },
+  "plugins": [
+    {
+      "name": "spring-api-patterns",
+      "source": "./",
+      "description": "Conventions for building Java Spring Boot REST APIs, with a generic example API."
+    }
+  ]
+}
