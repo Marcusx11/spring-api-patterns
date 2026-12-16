@@ -161,6 +161,7 @@ private List<ItemExemplo> itens = new ArrayList<>();
 - `criar` and `atualizar` ask `ItemExemploService.substituirItens` to attach the items to `Exemplo`, then call `exemploRepository.save(exemplo)` once; the items are persisted by the cascade.
 - It normalizes and validates input and throws `ResponseStatusException` with a **message code**, not with text: `404 "exemplo.nao.encontrado"`, `400 "exemplo.nome.obrigatorio"`, and `409 "exemplo.nome.duplicado|<nome>"`, which carries a parameter in the `code|arg0` format resolved by `MensagensConfig`.
 - Every method returns the entity (`Exemplo`, `Page<Exemplo>`), never a VO: conversion is the controller's job.
+- Comparisons with a constant put the constant first: `Boolean.TRUE.equals(exemploVO.ativo())` treats a missing `ativo` as `false` without a `NullPointerException` (see *Comparisons* in [SKILL.md](../SKILL.md)).
 - The only comment is the class Javadoc at the top; the method and constant names carry the rest (see *Comments* in [SKILL.md](../SKILL.md)).
 
 When a service calls another service through a client, it also translates the upstream error into the right status when the advice's default (5xx → `502`) would mislead the caller, for example an upstream that answers `500` for a missing record.

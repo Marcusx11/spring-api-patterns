@@ -82,6 +82,7 @@ Before writing code, the skill makes Claude read the main class (`@SpringBootApp
 | Database access | Only through `JpaRepository` (derived queries, JPQL `@Query`, `@Modifying` for bulk updates). No `JdbcTemplate` or plain JDBC. The only exception: stored procedures in `procedures/` |
 | VOs | Java `record`s. Conversion is a static `de(entity)` method in the VO itself (returns `null` for `null`), plus `deLista(list)` for collections. No mapper classes |
 | Errors | Throw `ResponseStatusException` with a **message code** (`"exemplo.nao.encontrado"`), never text. The advice resolves it from `mensagens.properties` |
+| Comparisons | Constant first, with `equals`: `EnumExemplo.VALOR.equals(entity.getTipo())`, `Boolean.TRUE.equals(...)`, `QUANTIDADE_PADRAO.equals(...)`. A `null` value gives `false`, not an exception. Never `==` between objects |
 | Comments | Only the class Javadoc, above the annotations. No `//`, no method or field Javadoc |
 | Language | Javadoc follows the chat language; names, logs and message codes follow the project's language |
 
@@ -185,6 +186,7 @@ Antes de escrever código, a skill faz o Claude ler a classe principal (`@Spring
 | Acesso a banco | Só via `JpaRepository` (query derivada, `@Query` em JPQL, `@Modifying` para update em lote). Sem `JdbcTemplate` nem JDBC puro. Única exceção: stored procedures em `procedures/` |
 | VOs | `record`s do Java. A conversão é um método estático `de(entidade)` no próprio VO (devolve `null` para `null`), mais `deLista(lista)` para coleções. Sem classes de mapper |
 | Erros | Lançar `ResponseStatusException` com **código de mensagem** (`"exemplo.nao.encontrado"`), nunca texto. O advice resolve pelo `mensagens.properties` |
+| Comparações | Constante primeiro, com `equals`: `EnumExemplo.VALOR.equals(entidade.getTipo())`, `Boolean.TRUE.equals(...)`, `QUANTIDADE_PADRAO.equals(...)`. Valor `null` dá `false`, não exceção. Nunca `==` entre objetos |
 | Comentários | Só o Javadoc da classe, acima das anotações. Sem `//`, sem Javadoc de método ou campo |
 | Idioma | O Javadoc segue o idioma do chat; nomes, logs e códigos de mensagem seguem o idioma do projeto |
 

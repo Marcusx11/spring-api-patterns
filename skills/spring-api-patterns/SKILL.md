@@ -16,6 +16,17 @@ This skill is written in English, but the conversation and the code each keep th
 - **Names follow the project.** Class, method and variable names, log messages and message codes use the language already used in the project, whatever the chat language, so the codebase doesn't end up with mixed naming. A user chatting in English about a Portuguese-named codebase gets `ExemploService.buscarPorId` with an English Javadoc. In a new project with no code yet, ask which language to use for names, or follow the shared libraries if there are any.
 - **Package names are fixed** in both languages: `controller`, `service`, `repository`, `vo`/`dto`, `config`, `advice`, `interceptor`, `cron`, `procedures`, `entity`. They are never translated (no `servico`, `entidade`, `services`).
 
+| English | Português |
+|---|---|
+| shared library | lib compartilhada |
+| main class | classe principal |
+| base package | pacote base |
+| entity | entidade |
+| scheduled job | job agendado |
+| message code | código de mensagem |
+| stored procedure | procedure |
+| subpackage by topic | subpacote por assunto |
+
 The [examples/](examples/api/exemplo/) have Portuguese identifiers and English Javadoc. Copy their **structure** (annotations, injection, logging, Javadoc placement), not their language: apply the two rules above to decide the language of what you write.
 
 ## Comments
@@ -34,16 +45,24 @@ public class ExemploService {
 }
 ```
 
-| English | Português |
-|---|---|
-| shared library | lib compartilhada |
-| main class | classe principal |
-| base package | pacote base |
-| entity | entidade |
-| scheduled job | job agendado |
-| message code | código de mensagem |
-| stored procedure | procedure |
-| subpackage by topic | subpacote por assunto |
+## Comparisons
+
+**When comparing a value with a constant, the constant comes first and calls `equals`.** If the value is `null`, the result is `false` instead of a `NullPointerException`, and the flow goes on.
+
+```java
+EnumExemplo.VALOR.equals(exemplo.getTipo())
+Boolean.TRUE.equals(exemplo.getAtivo())
+"S".equals(exemplo.getIndicador())
+QUANTIDADE_PADRAO.equals(item.getQuantidade())
+```
+
+- **Never `==` or `!=` between objects** (`String`, `Integer`, `Long`, `Boolean`, enums, `BigDecimal`): `==` compares references, and for `Integer`/`Long` it only happens to work between -128 and 127. Enums also use `CONSTANTE.equals(valor)`, for a single style.
+- **A literal number becomes a typed constant**, so it has an `equals` to call: `private static final Integer QUANTIDADE_PADRAO = 5;`, then `QUANTIDADE_PADRAO.equals(item.getQuantidade())`. Never `item.getQuantidade() == 5`, which unboxes and throws on `null`.
+- **Negation keeps the constant first:** `!EnumExemplo.VALOR.equals(exemplo.getTipo())`.
+- **Two values, neither of them a constant:** `Objects.equals(a, b)`.
+- **`BigDecimal`:** `equals` also compares the scale (`1.0` ≠ `1.00`), so compare with `compareTo` after a null check: `valor != null && BigDecimal.ZERO.compareTo(valor) == 0`.
+
+This doesn't apply to `== null` / `!= null` checks, to primitives (`int`, `long`, `boolean`), or to `<`, `>`, `<=`, `>=` after a null check.
 
 ## Before writing code
 

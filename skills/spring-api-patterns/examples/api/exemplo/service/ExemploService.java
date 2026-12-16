@@ -75,7 +75,7 @@ public class ExemploService {
 
         exemplo.setNome(validarNome(exemploVO.nome(), id));
         exemplo.setDescricao(StringUtils.trimToNull(exemploVO.descricao()));
-        exemplo.setAtivo(exemploVO.ativo() == null || exemploVO.ativo());
+        exemplo.setAtivo(Boolean.TRUE.equals(exemploVO.ativo()));
         exemplo.setDataAtualizacao(LocalDateTime.now());
         itemExemploService.substituirItens(exemplo, exemploVO.itens());
 
