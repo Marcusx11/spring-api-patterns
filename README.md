@@ -75,6 +75,30 @@ You can also invoke it explicitly with `/spring-api-patterns:spring-api-patterns
 
 Before writing code, the skill makes Claude read the main class (`@SpringBootApplication`, `@EntityScan`, `scanBasePackages`) and the build file to find the shared libraries, and follow the structure the API already has.
 
+### Make sure it is always applied
+
+Claude Code always has the skill's name and description in context, but it only reads the rules when it decides a request matches. For a quick bug fix or refactor it may not open the skill at all. To make the rules apply in every session, add this to a `CLAUDE.md` at the root of the API (Claude Code reads that file at the start of every session):
+
+```markdown
+## Spring API patterns
+
+Before writing, editing, fixing or reviewing any Java code in this API, use the
+`spring-api-patterns:spring-api-patterns` skill and follow it. Where this API's
+existing package structure differs from the skill, keep the existing structure.
+
+These rules always apply, even when the skill isn't loaded:
+- Compare with a constant by calling equals on the constant:
+  `EnumExemplo.VALOR.equals(entidade.getTipo())`. Never `==` between objects.
+- The only comment in a class is its Javadoc, above the annotations. No `//`,
+  no Javadoc on methods or fields.
+- `@Transactional` only on the service method the controller calls:
+  `rollbackFor = Throwable.class` on create/update/delete, `readOnly = true` on reads.
+- Database access only through `JpaRepository`; stored procedures are the only exception.
+- Services return entities; the controller converts them with the VO's static `de(entity)`.
+```
+
+Commit the `CLAUDE.md` so the whole team gets it.
+
 ### Architecture patterns
 
 **Packages**, all directly under the base package:
@@ -202,6 +226,30 @@ Abra o Claude Code na pasta da API e peça normalmente. A skill carrega quando o
 Também dá para chamar direto com `/spring-api-patterns:spring-api-patterns` (skills de plugin levam o nome do plugin como prefixo). Para conferir se o Claude Code está enxergando a skill, digite `/` e procure por ela na lista.
 
 Antes de escrever código, a skill faz o Claude ler a classe principal (`@SpringBootApplication`, `@EntityScan`, `scanBasePackages`) e o arquivo de build para achar as libs compartilhadas, e seguir a estrutura que a API já tem.
+
+### Garanta que ela seja sempre aplicada
+
+O Claude Code sempre tem o nome e a descrição da skill no contexto, mas só lê as regras quando decide que o pedido tem a ver com ela. Numa correção rápida de bug ou num refactor, ele pode nem abrir a skill. Para as regras valerem em toda sessão, coloque isto num `CLAUDE.md` na raiz da API (o Claude Code lê esse arquivo no início de toda sessão):
+
+```markdown
+## Padrões de API Spring
+
+Antes de escrever, editar, corrigir ou revisar qualquer código Java desta API, use a
+skill `spring-api-patterns:spring-api-patterns` e siga o que ela diz. Onde a estrutura
+de pacotes que esta API já tem for diferente da skill, mantenha a estrutura existente.
+
+Estas regras valem sempre, mesmo quando a skill não for carregada:
+- Comparação com constante chama equals na constante:
+  `EnumExemplo.VALOR.equals(entidade.getTipo())`. Nunca `==` entre objetos.
+- O único comentário de uma classe é o Javadoc dela, acima das anotações. Sem `//`,
+  sem Javadoc em métodos ou campos.
+- `@Transactional` só no método do service chamado pelo controller:
+  `rollbackFor = Throwable.class` em criar/editar/excluir, `readOnly = true` em leituras.
+- Acesso a banco só via `JpaRepository`; stored procedures são a única exceção.
+- Services devolvem entidades; o controller converte com o `de(entidade)` estático do VO.
+```
+
+Faça commit do `CLAUDE.md` para o time inteiro ter as regras.
 
 ### Padrões de arquitetura
 
