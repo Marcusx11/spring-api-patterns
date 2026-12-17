@@ -97,6 +97,7 @@ These rules always apply, even when the skill isn't loaded:
 - Services return entities; the controller converts them with the VO's static `de(entity)`.
 - No blank lines inside functions. No line break after `=`, in a condition, in a
   ternary or in `?:`. Every endpoint starts with `log.info("Class.method(args)")`.
+- Prefer early return over `if/else`: handle the special case first and leave the method.
 ```
 
 Commit the `CLAUDE.md` so the whole team gets it.
@@ -135,7 +136,7 @@ Commit the `CLAUDE.md` so the whole team gets it.
 | Comparisons | Constant first, with `equals`: `EnumExemplo.VALOR.equals(entity.getTipo())`, `Boolean.TRUE.equals(...)`, `QUANTIDADE_PADRAO.equals(...)`. A `null` value gives `false`, not an exception. Never `==` between objects |
 | Comments | Only the class Javadoc, above the annotations. No `//`, no method or field Javadoc |
 | Controller logging | Every controller has a logger of its own class; every endpoint starts with `log.info("Class.method(args)")`. Feign interfaces are exempt |
-| Formatting | No blank lines inside functions. No line break after `=`, in `if`/`while`/`when` conditions, in a ternary or in `?:` (use `if/else` instead). `return` starts its line. Kotlin: no expression-body functions (`fun f() = x`) |
+| Formatting | No blank lines inside functions. No line break after `=`, in `if`/`while`/`when` conditions, in a ternary or in `?:`. `return` starts its line. Prefer early return (guard clauses) over `if/else`. Kotlin: no expression-body functions (`fun f() = x`) |
 | Language | Javadoc follows the chat language; names, logs and message codes follow the project's language |
 
 The full rules, with the reasons behind them, are in [`references/package-structure.md`](skills/spring-api-patterns/references/package-structure.md).
@@ -253,6 +254,7 @@ Estas regras valem sempre, mesmo quando a skill não for carregada:
 - Services devolvem entidades; o controller converte com o `de(entidade)` estático do VO.
 - Sem linha em branco dentro de função. Sem quebra de linha depois do `=`, em condição,
   em ternário ou em `?:`. Todo endpoint começa com `log.info("Classe.metodo(args)")`.
+- Prefira early return a `if/else`: trate o caso especial primeiro e saia do método.
 ```
 
 Faça commit do `CLAUDE.md` para o time inteiro ter as regras.
@@ -291,7 +293,7 @@ Faça commit do `CLAUDE.md` para o time inteiro ter as regras.
 | Comparações | Constante primeiro, com `equals`: `EnumExemplo.VALOR.equals(entidade.getTipo())`, `Boolean.TRUE.equals(...)`, `QUANTIDADE_PADRAO.equals(...)`. Valor `null` dá `false`, não exceção. Nunca `==` entre objetos |
 | Comentários | Só o Javadoc da classe, acima das anotações. Sem `//`, sem Javadoc de método ou campo |
 | Log nos controllers | Todo controller tem um logger da própria classe; todo endpoint começa com `log.info("Classe.metodo(args)")`. Interfaces Feign ficam de fora |
-| Formatação | Sem linha em branco dentro de função. Sem quebra de linha depois do `=`, em condição de `if`/`while`/`when`, em ternário ou em `?:` (use `if/else`). `return` começa a linha. Kotlin: sem função de corpo expressão (`fun f() = x`) |
+| Formatação | Sem linha em branco dentro de função. Sem quebra de linha depois do `=`, em condição de `if`/`while`/`when`, em ternário ou em `?:`. `return` começa a linha. Prefira early return (guard clauses) a `if/else`. Kotlin: sem função de corpo expressão (`fun f() = x`) |
 | Idioma | O Javadoc segue o idioma do chat; nomes, logs e códigos de mensagem seguem o idioma do projeto |
 
 As regras completas, com o motivo de cada uma, estão em [`references/package-structure.md`](skills/spring-api-patterns/references/package-structure.md) (em inglês).

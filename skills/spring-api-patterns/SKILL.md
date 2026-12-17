@@ -1,6 +1,6 @@
 ---
 name: spring-api-patterns
-description: Conventions for Spring Boot REST APIs in Java or Kotlin. Use whenever writing, editing, fixing, refactoring or reviewing code in a Spring API (controllers, services, repositories, entities, VOs/DTOs, scheduled jobs, configuration), not only when creating new ones. Covers package layout and shared libraries (@EntityScan, scanBasePackages), @Transactional only on service entry methods, JpaRepository-only data access, services returning entities, record VOs with a static de(entity), constant-first equals (CONSTANT.equals(value)), class-Javadoc-only comments, an info log in every endpoint, no blank lines inside functions and no line breaks after =, in conditions, ternaries or Elvis. Works in English and Portuguese, so also use for "criar endpoint", "corrigir bug no service", "refatorar", "nova entidade", "job agendado", "em que pacote fica essa classe".
+description: Conventions for Spring Boot REST APIs in Java or Kotlin. Use whenever writing, editing, fixing, refactoring or reviewing code in a Spring API (controllers, services, repositories, entities, VOs/DTOs, scheduled jobs, configuration), not only when creating new ones. Covers package layout and shared libraries (@EntityScan, scanBasePackages), @Transactional only on service entry methods, JpaRepository-only data access, services returning entities, record VOs with a static de(entity), constant-first equals (CONSTANT.equals(value)), class-Javadoc-only comments, an info log in every endpoint, no blank lines inside functions and no line breaks after =, in conditions, ternaries or Elvis, early return instead of if/else. Works in English and Portuguese, so also use for "criar endpoint", "corrigir bug no service", "refatorar", "nova entidade", "job agendado", "em que pacote fica essa classe".
 ---
 
 # Spring API patterns
@@ -88,21 +88,50 @@ Blank lines still separate members of a class (fields, constructors, methods).
 |---|---|---|
 | The value starts on the same line as `=`. Only exception: a `"""..."""` text block | Java, Kotlin | `val nome = exemplo.nome`, never `val nome =` followed by the value on the next line |
 | The condition of `if`, `while` and `when` (`switch` in Java) doesn't break across lines | Java, Kotlin | If it gets long, extract booleans first: `val nomeValido = ...` then `if (nomeValido && ativo)` |
-| The Elvis operator `?:` doesn't break across lines | Kotlin | If it doesn't fit on one line, use `if/else` |
-| The ternary `? :` doesn't break across lines | Java | If it doesn't fit on one line, use `if/else` |
+| The Elvis operator `?:` doesn't break across lines | Kotlin | If it doesn't fit on one line, use an `if` with early return |
+| The ternary `? :` doesn't break across lines | Java | If it doesn't fit on one line, use an `if` with early return |
 | `return` is the first thing on its line | Java, Kotlin | No `if (x) return y` on one line and no `?: return`. Write the `if` with a block and `return` on its own line |
 
-```kotlin
-val duplicado = if (idAtual == null) {
-    exemploRepository.existsByNomeIgnoreCase(nome)
-} else {
-    exemploRepository.existsByNomeIgnoreCaseAndIdNot(nome, idAtual)
+### Early return
+
+**Prefer early return over `if/else`.** Handle the special case first and leave the method with `return` or `throw`; the main path follows without an `else` and without extra indentation.
+
+- No `else` after a block that ends in `return` or `throw`.
+- Several conditions become a sequence of guard clauses at the top of the method, not nested `if/else`.
+- When a value depends on a condition, extract a small method that returns early, instead of declaring a variable and assigning it in both branches.
+
+```java
+private String validarNome(String nome, Long idAtual) {
+    String nomeNormalizado = StringUtils.normalizeSpace(nome);
+    if (StringUtils.isBlank(nomeNormalizado)) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "exemplo.nome.obrigatorio");
+    }
+    if (existeNomeDuplicado(nomeNormalizado, idAtual)) {
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "exemplo.nome.duplicado|" + nomeNormalizado);
+    }
+    return nomeNormalizado;
 }
-if (duplicado) {
-    throw ResponseStatusException(HttpStatus.CONFLICT, "exemplo.nome.duplicado|$nome")
+
+private boolean existeNomeDuplicado(String nome, Long idAtual) {
+    if (idAtual == null) {
+        return exemploRepository.existsByNomeIgnoreCase(nome);
+    }
+    return exemploRepository.existsByNomeIgnoreCaseAndIdNot(nome, idAtual);
 }
-return nome
 ```
+
+The same in Kotlin:
+
+```kotlin
+private fun existeNomeDuplicado(nome: String, idAtual: Long?): Boolean {
+    if (idAtual == null) {
+        return exemploRepository.existsByNomeIgnoreCase(nome)
+    }
+    return exemploRepository.existsByNomeIgnoreCaseAndIdNot(nome, idAtual)
+}
+```
+
+`if/else` stays only where both branches keep going in the same method and neither ends it.
 
 ## Before writing code
 

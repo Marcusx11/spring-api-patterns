@@ -101,15 +101,16 @@ public class ExemploService {
         if (StringUtils.isBlank(nomeNormalizado)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "exemplo.nome.obrigatorio");
         }
-        boolean duplicado;
-        if (idAtual == null) {
-            duplicado = exemploRepository.existsByNomeIgnoreCase(nomeNormalizado);
-        } else {
-            duplicado = exemploRepository.existsByNomeIgnoreCaseAndIdNot(nomeNormalizado, idAtual);
-        }
-        if (duplicado) {
+        if (existeNomeDuplicado(nomeNormalizado, idAtual)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "exemplo.nome.duplicado|" + nomeNormalizado);
         }
         return nomeNormalizado;
+    }
+
+    private boolean existeNomeDuplicado(String nome, Long idAtual) {
+        if (idAtual == null) {
+            return exemploRepository.existsByNomeIgnoreCase(nome);
+        }
+        return exemploRepository.existsByNomeIgnoreCaseAndIdNot(nome, idAtual);
     }
 }
