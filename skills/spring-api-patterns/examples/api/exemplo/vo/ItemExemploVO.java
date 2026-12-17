@@ -15,7 +15,6 @@ public record ItemExemploVO(
         if (item == null) {
             return null;
         }
-
         return new ItemExemploVO(
             item.getId(),
             item.getDescricao(),
@@ -27,7 +26,6 @@ public record ItemExemploVO(
         if (itens == null) {
             return Collections.emptyList();
         }
-
         return itens.stream()
             .map(ItemExemploVO::de)
             .filter(Objects::nonNull)

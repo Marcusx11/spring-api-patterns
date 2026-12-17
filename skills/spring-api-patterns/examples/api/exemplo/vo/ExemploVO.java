@@ -22,7 +22,6 @@ public record ExemploVO(
         if (exemplo == null) {
             return null;
         }
-
         return new ExemploVO(
             exemplo.getId(),
             exemplo.getNome(),

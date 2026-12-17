@@ -75,6 +75,7 @@ public class ExemploController {
 
     @GetMapping(path = CAMINHO_RESUMO_PUBLICO, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Long> contarAtivos() {
+        log.info("ExemploController.contarAtivos()");
         return ResponseEntity.ok(exemploService.contarAtivos());
     }
 }

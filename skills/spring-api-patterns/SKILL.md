@@ -1,11 +1,11 @@
 ---
 name: spring-api-patterns
-description: Conventions for Java Spring Boot REST APIs. Use whenever writing, editing, fixing, refactoring or reviewing Java code in a Spring API (controllers, services, repositories, entities, VOs/DTOs, scheduled jobs, configuration), not only when creating new ones. Covers package layout and shared libraries detected via @EntityScan and scanBasePackages, @Transactional only on service entry methods, JpaRepository-only data access, services returning entities, record VOs with a static de(entity), constant-first equals comparisons (CONSTANT.equals(value), never == between objects), class-Javadoc-only comments and message-code errors. Works in English and Portuguese, so also use for requests such as "criar endpoint", "corrigir bug no service", "refatorar", "nova entidade", "job agendado", "em que pacote fica essa classe".
+description: Conventions for Spring Boot REST APIs in Java or Kotlin. Use whenever writing, editing, fixing, refactoring or reviewing code in a Spring API (controllers, services, repositories, entities, VOs/DTOs, scheduled jobs, configuration), not only when creating new ones. Covers package layout and shared libraries (@EntityScan, scanBasePackages), @Transactional only on service entry methods, JpaRepository-only data access, services returning entities, record VOs with a static de(entity), constant-first equals (CONSTANT.equals(value)), class-Javadoc-only comments, an info log in every endpoint, no blank lines inside functions and no line breaks after =, in conditions, ternaries or Elvis. Works in English and Portuguese, so also use for "criar endpoint", "corrigir bug no service", "refatorar", "nova entidade", "job agendado", "em que pacote fica essa classe".
 ---
 
 # Spring API patterns
 
-A guide to keeping every Spring Boot API shaped the same way: whoever opens a new API should find each thing where they would find it in any other one.
+A guide to keeping every Spring Boot API, in Java or Kotlin, shaped the same way: whoever opens a new API should find each thing where they would find it in any other one.
 
 ## Language
 
@@ -63,6 +63,46 @@ QUANTIDADE_PADRAO.equals(item.getQuantidade())
 - **`BigDecimal`:** `equals` also compares the scale (`1.0` ≠ `1.00`), so compare with `compareTo` after a null check: `valor != null && BigDecimal.ZERO.compareTo(valor) == 0`.
 
 This doesn't apply to `== null` / `!= null` checks, to primitives (`int`, `long`, `boolean`), or to `<`, `>`, `<=`, `>=` after a null check.
+
+## Logging and formatting
+
+These rules hold in Java and in Kotlin APIs. Some only exist in Kotlin syntax, as marked. If the project enforces them with a linter (custom detekt or Checkstyle rules), the linter's configuration wins where they differ.
+
+### Logging in controllers
+
+- **Every `@RestController` has a logger created with its own class.** Kotlin: `private val logger = LoggerFactory.getLogger(ExemploController::class.java)`. Java: Lombok `@Slf4j` (it generates the same thing), or `private static final Logger logger = LoggerFactory.getLogger(ExemploController.class)` if the project doesn't use Lombok.
+- **Every endpoint (`@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping`, `@PatchMapping`, `@RequestMapping` on a method) logs at `info` as its first line**, in the `Class.method(args)` format: `log.info("ExemploController.buscarPorId({})", id)`. Methods with no body, such as Feign client interfaces, are exempt.
+
+### Function bodies
+
+| Rule | Applies to | Wrong | Right |
+|---|---|---|---|
+| No expression-body functions | Kotlin | `fun total() = itens.size` | `fun total(): Int { return itens.size }` |
+| No blank lines inside a function, including lambdas and inner blocks. A line with a comment doesn't count as blank | Java, Kotlin | a blank line between two statements | statements on consecutive lines |
+
+Blank lines still separate members of a class (fields, constructors, methods).
+
+### Line breaks
+
+| Rule | Applies to | Instead |
+|---|---|---|
+| The value starts on the same line as `=`. Only exception: a `"""..."""` text block | Java, Kotlin | `val nome = exemplo.nome`, never `val nome =` followed by the value on the next line |
+| The condition of `if`, `while` and `when` (`switch` in Java) doesn't break across lines | Java, Kotlin | If it gets long, extract booleans first: `val nomeValido = ...` then `if (nomeValido && ativo)` |
+| The Elvis operator `?:` doesn't break across lines | Kotlin | If it doesn't fit on one line, use `if/else` |
+| The ternary `? :` doesn't break across lines | Java | If it doesn't fit on one line, use `if/else` |
+| `return` is the first thing on its line | Java, Kotlin | No `if (x) return y` on one line and no `?: return`. Write the `if` with a block and `return` on its own line |
+
+```kotlin
+val duplicado = if (idAtual == null) {
+    exemploRepository.existsByNomeIgnoreCase(nome)
+} else {
+    exemploRepository.existsByNomeIgnoreCaseAndIdNot(nome, idAtual)
+}
+if (duplicado) {
+    throw ResponseStatusException(HttpStatus.CONFLICT, "exemplo.nome.duplicado|$nome")
+}
+return nome
+```
 
 ## Before writing code
 

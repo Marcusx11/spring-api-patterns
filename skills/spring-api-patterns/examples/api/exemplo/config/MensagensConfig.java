@@ -41,7 +41,6 @@ public class MensagensConfig {
     }
 
     public static class MensagemResolver {
-
         private final MessageSource mensagensSource;
 
         public MensagemResolver(MessageSource mensagensSource) {

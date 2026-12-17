@@ -35,11 +35,10 @@ public class RestResponseEntityExceptionHandler extends ResponseEntityExceptionH
     protected ResponseEntity<ApiError> handleIntegracaoServico(IntegracaoServicoException e) {
         log.error("Erro de integração com {} em {}: status {} - {}",
             e.getNomeServico(), e.getMetodo(), e.getStatusOrigem(), e.getMessage());
-
-        HttpStatus status = e.getStatusOrigem() >= 500
-            ? HttpStatus.BAD_GATEWAY
-            : HttpStatus.valueOf(e.getStatusOrigem());
-
+        HttpStatus status = HttpStatus.BAD_GATEWAY;
+        if (e.getStatusOrigem() < 500) {
+            status = HttpStatus.valueOf(e.getStatusOrigem());
+        }
         String codigo = StringUtils.defaultIfBlank(e.getMessage(), "erro.integracao.servico");
         return buildResponseEntity(new ApiError(status, mensagemResolver.resolver(codigo), e));
     }

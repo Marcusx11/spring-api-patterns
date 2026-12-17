@@ -27,9 +27,7 @@ public class ConsultaSituacaoExemploProcedure {
     public SituacaoExemploVO executar(Long idExemplo) {
         MapSqlParameterSource parametros = new MapSqlParameterSource();
         parametros.addValue("p_id_exemplo", idExemplo);
-
         Map<String, Object> resultado = prepararChamada().execute(parametros);
-
         return converterResultado(idExemplo, resultado);
     }
 

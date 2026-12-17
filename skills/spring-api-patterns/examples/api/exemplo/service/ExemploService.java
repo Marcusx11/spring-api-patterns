@@ -57,7 +57,6 @@ public class ExemploService {
     @Transactional(rollbackFor = Throwable.class)
     public Exemplo criar(ExemploVO exemploVO) {
         String nome = validarNome(exemploVO.nome(), null);
-
         Exemplo exemplo = new Exemplo();
         exemplo.setNome(nome);
         exemplo.setDescricao(StringUtils.trimToNull(exemploVO.descricao()));
@@ -65,20 +64,17 @@ public class ExemploService {
         exemplo.setDataCriacao(LocalDateTime.now());
         exemplo.setDataAtualizacao(exemplo.getDataCriacao());
         itemExemploService.substituirItens(exemplo, exemploVO.itens());
-
         return exemploRepository.save(exemplo);
     }
 
     @Transactional(rollbackFor = Throwable.class)
     public Exemplo atualizar(Long id, ExemploVO exemploVO) {
         Exemplo exemplo = buscarEntidade(id);
-
         exemplo.setNome(validarNome(exemploVO.nome(), id));
         exemplo.setDescricao(StringUtils.trimToNull(exemploVO.descricao()));
         exemplo.setAtivo(Boolean.TRUE.equals(exemploVO.ativo()));
         exemplo.setDataAtualizacao(LocalDateTime.now());
         itemExemploService.substituirItens(exemplo, exemploVO.itens());
-
         return exemploRepository.save(exemplo);
     }
 
@@ -102,19 +98,18 @@ public class ExemploService {
 
     private String validarNome(String nome, Long idAtual) {
         String nomeNormalizado = StringUtils.normalizeSpace(nome);
-
         if (StringUtils.isBlank(nomeNormalizado)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "exemplo.nome.obrigatorio");
         }
-
-        boolean duplicado = idAtual == null
-            ? exemploRepository.existsByNomeIgnoreCase(nomeNormalizado)
-            : exemploRepository.existsByNomeIgnoreCaseAndIdNot(nomeNormalizado, idAtual);
-
+        boolean duplicado;
+        if (idAtual == null) {
+            duplicado = exemploRepository.existsByNomeIgnoreCase(nomeNormalizado);
+        } else {
+            duplicado = exemploRepository.existsByNomeIgnoreCaseAndIdNot(nomeNormalizado, idAtual);
+        }
         if (duplicado) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "exemplo.nome.duplicado|" + nomeNormalizado);
         }
-
         return nomeNormalizado;
     }
 }

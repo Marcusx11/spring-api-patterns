@@ -8,7 +8,7 @@
     {
       "name": "spring-api-patterns",
       "source": "./",
-      "description": "Conventions for building Java Spring Boot REST APIs, with a generic example API."
+      "description": "Conventions for building Spring Boot REST APIs in Java or Kotlin, with a generic example API."
     }
   ]
 }

@@ -21,11 +21,9 @@ public class ItemExemploService {
 
     public void substituirItens(Exemplo exemplo, List<ItemExemploVO> itensVO) {
         exemplo.getItens().clear();
-
         if (itensVO == null) {
             return;
         }
-
         for (ItemExemploVO itemVO : itensVO) {
             exemplo.getItens().add(montarItem(exemplo, itemVO));
         }
@@ -33,15 +31,12 @@ public class ItemExemploService {
 
     private ItemExemplo montarItem(Exemplo exemplo, ItemExemploVO itemVO) {
         String descricao = StringUtils.normalizeSpace(itemVO.descricao());
-
         if (StringUtils.isBlank(descricao)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "item.exemplo.descricao.obrigatoria");
         }
-
         if (itemVO.quantidade() == null || itemVO.quantidade() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "item.exemplo.quantidade.invalida|" + descricao);
         }
-
         ItemExemplo item = new ItemExemplo();
         item.setExemplo(exemplo);
         item.setDescricao(descricao);

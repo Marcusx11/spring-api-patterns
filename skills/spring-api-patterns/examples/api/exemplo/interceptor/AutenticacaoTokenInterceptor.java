@@ -29,7 +29,6 @@ public class AutenticacaoTokenInterceptor implements HandlerInterceptor {
         if (HttpMethod.OPTIONS.matches(request.getMethod())) {
             return true;
         }
-
         try {
             TokenUtil.validar(request.getHeader(HttpHeaders.AUTHORIZATION));
         } catch (Exception e) {
@@ -37,7 +36,6 @@ public class AutenticacaoTokenInterceptor implements HandlerInterceptor {
                 request.getMethod(), request.getRequestURI(), e.getMessage());
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "token.invalido", e);
         }
-
         return true;
     }
 }

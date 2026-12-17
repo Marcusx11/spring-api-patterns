@@ -1,6 +1,6 @@
 # spring-api-patterns
 
-A [Claude Code](https://claude.com/claude-code) plugin with a skill that keeps Java Spring Boot REST APIs built the same way: same packages, same layering rules, same way of handling transactions, errors and VOs.
+A [Claude Code](https://claude.com/claude-code) plugin with a skill that keeps Spring Boot REST APIs, in Java or Kotlin, built the same way: same packages, same layering rules, same way of handling transactions, errors and VOs.
 
 **[English](#english) · [Português](#português)**
 
@@ -82,7 +82,7 @@ Claude Code always has the skill's name and description in context, but it only 
 ```markdown
 ## Spring API patterns
 
-Before writing, editing, fixing or reviewing any Java code in this API, use the
+Before writing, editing, fixing or reviewing any Java or Kotlin code in this API, use the
 `spring-api-patterns:spring-api-patterns` skill and follow it. Where this API's
 existing package structure differs from the skill, keep the existing structure.
 
@@ -95,6 +95,8 @@ These rules always apply, even when the skill isn't loaded:
   `rollbackFor = Throwable.class` on create/update/delete, `readOnly = true` on reads.
 - Database access only through `JpaRepository`; stored procedures are the only exception.
 - Services return entities; the controller converts them with the VO's static `de(entity)`.
+- No blank lines inside functions. No line break after `=`, in a condition, in a
+  ternary or in `?:`. Every endpoint starts with `log.info("Class.method(args)")`.
 ```
 
 Commit the `CLAUDE.md` so the whole team gets it.
@@ -132,6 +134,8 @@ Commit the `CLAUDE.md` so the whole team gets it.
 | Errors | Throw `ResponseStatusException` with a **message code** (`"exemplo.nao.encontrado"`), never text. The advice resolves it from `mensagens.properties` |
 | Comparisons | Constant first, with `equals`: `EnumExemplo.VALOR.equals(entity.getTipo())`, `Boolean.TRUE.equals(...)`, `QUANTIDADE_PADRAO.equals(...)`. A `null` value gives `false`, not an exception. Never `==` between objects |
 | Comments | Only the class Javadoc, above the annotations. No `//`, no method or field Javadoc |
+| Controller logging | Every controller has a logger of its own class; every endpoint starts with `log.info("Class.method(args)")`. Feign interfaces are exempt |
+| Formatting | No blank lines inside functions. No line break after `=`, in `if`/`while`/`when` conditions, in a ternary or in `?:` (use `if/else` instead). `return` starts its line. Kotlin: no expression-body functions (`fun f() = x`) |
 | Language | Javadoc follows the chat language; names, logs and message codes follow the project's language |
 
 The full rules, with the reasons behind them, are in [`references/package-structure.md`](skills/spring-api-patterns/references/package-structure.md).
@@ -234,7 +238,7 @@ O Claude Code sempre tem o nome e a descrição da skill no contexto, mas só l�
 ```markdown
 ## Padrões de API Spring
 
-Antes de escrever, editar, corrigir ou revisar qualquer código Java desta API, use a
+Antes de escrever, editar, corrigir ou revisar qualquer código Java ou Kotlin desta API, use a
 skill `spring-api-patterns:spring-api-patterns` e siga o que ela diz. Onde a estrutura
 de pacotes que esta API já tem for diferente da skill, mantenha a estrutura existente.
 
@@ -247,6 +251,8 @@ Estas regras valem sempre, mesmo quando a skill não for carregada:
   `rollbackFor = Throwable.class` em criar/editar/excluir, `readOnly = true` em leituras.
 - Acesso a banco só via `JpaRepository`; stored procedures são a única exceção.
 - Services devolvem entidades; o controller converte com o `de(entidade)` estático do VO.
+- Sem linha em branco dentro de função. Sem quebra de linha depois do `=`, em condição,
+  em ternário ou em `?:`. Todo endpoint começa com `log.info("Classe.metodo(args)")`.
 ```
 
 Faça commit do `CLAUDE.md` para o time inteiro ter as regras.
@@ -284,6 +290,8 @@ Faça commit do `CLAUDE.md` para o time inteiro ter as regras.
 | Erros | Lançar `ResponseStatusException` com **código de mensagem** (`"exemplo.nao.encontrado"`), nunca texto. O advice resolve pelo `mensagens.properties` |
 | Comparações | Constante primeiro, com `equals`: `EnumExemplo.VALOR.equals(entidade.getTipo())`, `Boolean.TRUE.equals(...)`, `QUANTIDADE_PADRAO.equals(...)`. Valor `null` dá `false`, não exceção. Nunca `==` entre objetos |
 | Comentários | Só o Javadoc da classe, acima das anotações. Sem `//`, sem Javadoc de método ou campo |
+| Log nos controllers | Todo controller tem um logger da própria classe; todo endpoint começa com `log.info("Classe.metodo(args)")`. Interfaces Feign ficam de fora |
+| Formatação | Sem linha em branco dentro de função. Sem quebra de linha depois do `=`, em condição de `if`/`while`/`when`, em ternário ou em `?:` (use `if/else`). `return` começa a linha. Kotlin: sem função de corpo expressão (`fun f() = x`) |
 | Idioma | O Javadoc segue o idioma do chat; nomes, logs e códigos de mensagem seguem o idioma do projeto |
 
 As regras completas, com o motivo de cada uma, estão em [`references/package-structure.md`](skills/spring-api-patterns/references/package-structure.md) (em inglês).
