@@ -190,6 +190,8 @@ public record ExemploVO(Long id, String nome, List<ItemExemploVO> itens) {
 
 Records are read through their accessors (`exemploVO.nome()`, not `getNome()`). Jackson and `@ModelAttribute` bind them through the canonical constructor, so request VOs need nothing extra.
 
+**A field whose values come from an enum is typed as the enum**, never as `String`, even though the front end sends and receives it as a string. Jackson and `@ModelAttribute` convert between the two by the constant's name, so the VO carries `SituacaoExemplo situacao`, `de(entity)` copies the entity's enum as is, and comparisons are `SituacaoExemplo.CONCLUIDO.equals(vo.situacao())`, without `.name()` (see *Comparisons* in [SKILL.md](../SKILL.md)).
+
 A VO with a `de(entity)` method must see the entity class. If the VO comes from a shared VO library that doesn't depend on the entity library, keep the API's own VO for the response in `vo` instead of adding that dependency to the library.
 
 - **One name per project.** If the API already uses `vo`, keep `vo` and the `VO` suffix. If it uses `dto`, keep `dto` and the `DTO` suffix. Never both packages in the same project. In a new project with no convention, follow the suffix of the POJO library, if there is one. If there isn't, use `vo`.

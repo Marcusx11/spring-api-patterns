@@ -89,6 +89,7 @@ existing package structure differs from the skill, keep the existing structure.
 These rules always apply, even when the skill isn't loaded:
 - Compare with a constant by calling equals on the constant:
   `EnumExemplo.VALOR.equals(entidade.getTipo())`. Never `==` between objects.
+- Enum fields in VOs/DTOs are typed as the enum, not String; compare without `.name()`.
 - The only comment in a class is its Javadoc, above the annotations. No `//`,
   no Javadoc on methods or fields.
 - `@Transactional` only on the service method the controller calls:
@@ -133,7 +134,7 @@ Commit the `CLAUDE.md` so the whole team gets it.
 | Database access | Only through `JpaRepository` (derived queries, JPQL `@Query`, `@Modifying` for bulk updates). No `JdbcTemplate` or plain JDBC. The only exception: stored procedures in `procedures/` |
 | VOs | Java `record`s. Conversion is a static `de(entity)` method in the VO itself (returns `null` for `null`), plus `deLista(list)` for collections. No mapper classes |
 | Errors | Throw `ResponseStatusException` with a **message code** (`"exemplo.nao.encontrado"`), never text. The advice resolves it from `mensagens.properties` |
-| Comparisons | Constant first, with `equals`: `EnumExemplo.VALOR.equals(entity.getTipo())`, `Boolean.TRUE.equals(...)`, `QUANTIDADE_PADRAO.equals(...)`. A `null` value gives `false`, not an exception. Never `==` between objects |
+| Comparisons | Constant first, with `equals`: `EnumExemplo.VALOR.equals(entity.getTipo())`, `Boolean.TRUE.equals(...)`, `QUANTIDADE_PADRAO.equals(...)`. A `null` value gives `false`, not an exception. Never `==` between objects. Enum fields in VOs are typed as the enum, so no `.name()` |
 | Comments | Only the class Javadoc, above the annotations. No `//`, no method or field Javadoc |
 | Controller logging | Every controller has a logger of its own class; every endpoint starts with `log.info("Class.method(args)")`. Feign interfaces are exempt |
 | Formatting | No blank lines inside functions. No line break after `=`, in `if`/`while`/`when` conditions, in a ternary or in `?:`. `return` starts its line. Prefer early return (guard clauses) over `if/else`. Kotlin: no expression-body functions (`fun f() = x`) |
@@ -246,6 +247,7 @@ de pacotes que esta API já tem for diferente da skill, mantenha a estrutura exi
 Estas regras valem sempre, mesmo quando a skill não for carregada:
 - Comparação com constante chama equals na constante:
   `EnumExemplo.VALOR.equals(entidade.getTipo())`. Nunca `==` entre objetos.
+- Campo de enum em VO/DTO é tipado como o enum, não String; compare sem `.name()`.
 - O único comentário de uma classe é o Javadoc dela, acima das anotações. Sem `//`,
   sem Javadoc em métodos ou campos.
 - `@Transactional` só no método do service chamado pelo controller:
@@ -290,7 +292,7 @@ Faça commit do `CLAUDE.md` para o time inteiro ter as regras.
 | Acesso a banco | Só via `JpaRepository` (query derivada, `@Query` em JPQL, `@Modifying` para update em lote). Sem `JdbcTemplate` nem JDBC puro. Única exceção: stored procedures em `procedures/` |
 | VOs | `record`s do Java. A conversão é um método estático `de(entidade)` no próprio VO (devolve `null` para `null`), mais `deLista(lista)` para coleções. Sem classes de mapper |
 | Erros | Lançar `ResponseStatusException` com **código de mensagem** (`"exemplo.nao.encontrado"`), nunca texto. O advice resolve pelo `mensagens.properties` |
-| Comparações | Constante primeiro, com `equals`: `EnumExemplo.VALOR.equals(entidade.getTipo())`, `Boolean.TRUE.equals(...)`, `QUANTIDADE_PADRAO.equals(...)`. Valor `null` dá `false`, não exceção. Nunca `==` entre objetos |
+| Comparações | Constante primeiro, com `equals`: `EnumExemplo.VALOR.equals(entidade.getTipo())`, `Boolean.TRUE.equals(...)`, `QUANTIDADE_PADRAO.equals(...)`. Valor `null` dá `false`, não exceção. Nunca `==` entre objetos. Campo de enum no VO é tipado como o enum, então nada de `.name()` |
 | Comentários | Só o Javadoc da classe, acima das anotações. Sem `//`, sem Javadoc de método ou campo |
 | Log nos controllers | Todo controller tem um logger da própria classe; todo endpoint começa com `log.info("Classe.metodo(args)")`. Interfaces Feign ficam de fora |
 | Formatação | Sem linha em branco dentro de função. Sem quebra de linha depois do `=`, em condição de `if`/`while`/`when`, em ternário ou em `?:`. `return` começa a linha. Prefira early return (guard clauses) a `if/else`. Kotlin: sem função de corpo expressão (`fun f() = x`) |
