@@ -127,7 +127,39 @@ Interfaces extending **`JpaRepository`**, with the `Repository` suffix. The enti
 - **Queries:** a derived query while the name stays readable (`existsByNomeIgnoreCaseAndIdNot`). When it doesn't, `@Query` in JPQL, with named parameters and a method name that states the intent (`buscarPorFiltros`, where an optional filter becomes `:param is null or ...`).
 - **Bulk update:** allowed as a `@Modifying` `@Query` method in the same repository (`inativarSemAtualizacaoDesde`), when changing many rows one entity at a time would make no sense. For a single record, prefer `save`.
 
-Example: [repository/ExemploRepository.java](../examples/api/exemplo/repository/ExemploRepository.java).
+#### Related entities: map both sides, fetch once
+
+When two entities are related, **navigate the relationship in Java instead of querying the repository again.** Don't write repository methods such as `findByExemploId(idExemplo)` just to reach the children of an entity you already loaded.
+
+- **Map both sides.** The child holds the foreign key with `@ManyToOne` + `@JoinColumn`; the parent has the collection with `@OneToMany(mappedBy = ...)`.
+- **Load the root with what the use case needs**, in a single query: `left join fetch` in a `@Query`, or `@EntityGraph(attributePaths = "itens")`. Then work on `exemplo.getItens()` with plain Java (streams, filters, sums).
+- **One collection per fetch join.** Fetching two `List` collections in the same query fails in Hibernate (`MultipleBagFetchException`); fetch the second one in another query on the same root, or map it as a `Set`.
+- **Not with pagination.** A fetch join of a collection in a `Page` query makes Hibernate paginate in memory. For listings, keep the query without the fetch and set `spring.jpa.properties.hibernate.default_batch_fetch_size` (or `@BatchSize` on the collection), so the children of the whole page come in a few queries instead of one per row.
+- A repository query on the child entity is still fine when the child is the subject of the use case, such as listing children across many parents with their own filters.
+
+```java
+@Entity
+public class ItemExemplo {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ID_EXEMPLO")
+    private Exemplo exemplo;
+}
+
+@Entity
+public class Exemplo {
+
+    @OneToMany(mappedBy = "exemplo", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ItemExemplo> itens = new ArrayList<>();
+}
+```
+
+```java
+@Query("select e from Exemplo e left join fetch e.itens where e.id = :id")
+Optional<Exemplo> buscarComItensPorId(@Param("id") Long id);
+```
+
+Example: [repository/ExemploRepository.java](../examples/api/exemplo/repository/ExemploRepository.java). `ExemploService` loads every `Exemplo` it changes or returns through `buscarComItensPorId`, so it never calls a repository for the items.
 
 ### `service`
 `@Service` classes with the `Service` suffix. They orchestrate repositories, procedures and clients of other services. All of the API's business rules live here.
@@ -136,7 +168,7 @@ Example: [repository/ExemploRepository.java](../examples/api/exemplo/repository/
 
 **A service always returns entities**, both to the controller and to another service. It doesn't build response VOs; the controller converts the entity when it builds the response. A service still receives the request VO as input.
 
-The controller converts outside the service's transaction, so reading a lazy relationship there (such as `exemplo.getItens()`) depends on `spring.jpa.open-in-view`, which is `true` by default in Spring Boot. If the API sets it to `false`, the service must load what the response needs before returning, with a fetch join in the repository's `@Query` or an `@EntityGraph`.
+The controller converts outside the service's transaction, so reading a lazy relationship there (such as `exemplo.getItens()`) only works when it was already loaded or when `spring.jpa.open-in-view` is on (`true` by default in Spring Boot). Load what the response needs in the service, with the join fetch described in [Related entities](#related-entities-map-both-sides-fetch-once), instead of relying on lazy loading in the controller.
 
 #### Transactions and saving
 
@@ -145,7 +177,7 @@ The controller converts outside the service's transaction, so reading a lazy rel
 - **Only the entry method saves.** A called service may read through a repository, validate, build and change entities, but never calls `save` (or `delete`, or a `@Modifying` update).
 - **Related entities are saved once, through the parent.** The entry method saves the root entity a single time, and the dependent entities go to the database by Hibernate's cascade. A called service only attaches children to the parent; it never saves the children separately.
 
-The cascade is mapped on the parent entity (in the entity library, when there is one), with the child holding the owning side:
+The cascade is mapped on the parent entity (in the entity library, when there is one), with the child holding the owning side (both sides are shown in [Related entities](#related-entities-map-both-sides-fetch-once)):
 
 ```java
 @OneToMany(mappedBy = "exemplo", cascade = CascadeType.ALL, orphanRemoval = true)

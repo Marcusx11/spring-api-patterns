@@ -1,6 +1,6 @@
 ---
 name: spring-api-patterns
-description: Conventions for Spring Boot REST APIs in Java or Kotlin. Use whenever writing, editing, fixing, refactoring or reviewing code in a Spring API (controllers, services, repositories, entities, VOs/DTOs, scheduled jobs, configuration), not only when creating new ones. Covers package layout and shared libraries (@EntityScan, scanBasePackages), @Transactional only on service entry methods, JpaRepository-only data access, services returning entities, record VOs with a static de(entity), constant-first equals (CONSTANT.equals(value)) with enum-typed VO fields instead of String + .name(), class-Javadoc-only comments, an info log in every endpoint, no blank lines inside functions and no line breaks after =, in conditions, ternaries or Elvis, early return instead of if/else. Works in English and Portuguese, so also use for "criar endpoint", "corrigir bug no service", "refatorar", "nova entidade", "job agendado", "em que pacote fica essa classe".
+description: Conventions for Spring Boot REST APIs in Java or Kotlin. Use whenever writing, editing, fixing, refactoring or reviewing code in a Spring API (controllers, services, repositories, entities, VOs/DTOs, scheduled jobs, configuration), not only when creating new ones. Covers package layout and shared libraries (@EntityScan, scanBasePackages), @Transactional only on service entry methods, JpaRepository-only data access with bidirectional mappings and join fetch, services returning entities, record VOs with a static de(entity), constant-first equals (CONSTANT.equals(value)) with enum-typed VO fields instead of String + .name(), class-Javadoc-only comments, an info log in every endpoint, no blank lines inside functions and no line breaks after =, in conditions, ternaries or Elvis, early return instead of if/else. Works in English and Portuguese, so also use for "criar endpoint", "corrigir bug no service", "refatorar", "nova entidade", "job agendado", "em que pacote fica essa classe".
 ---
 
 # Spring API patterns
@@ -160,7 +160,7 @@ Every package sits directly under the application's base package (the main class
 ├── entity/        JPA entities, ONLY if there is no entity library
 ├── interceptor/   HandlerInterceptor (authentication, auditing)
 ├── procedures/    stored procedure calls (SimpleJdbcCall): the only JDBC allowed
-├── repository/    JpaRepository interfaces: the only way to reach the database
+├── repository/    JpaRepository interfaces: the only way to reach the database; related entities come by join fetch, not extra queries
 ├── service/       business rules; @Transactional only on entry methods (writes: rollbackFor = Throwable.class; reads: readOnly = true)
 ├── vo/ or dto/    API input and output records (one name per project), each with a static de(entity)
 └── <Name>Application.java

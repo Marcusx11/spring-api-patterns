@@ -92,7 +92,7 @@ public class ExemploService {
     }
 
     private Exemplo buscarEntidade(Long id) {
-        return exemploRepository.findById(id)
+        return exemploRepository.buscarComItensPorId(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "exemplo.nao.encontrado"));
     }
 

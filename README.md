@@ -95,6 +95,8 @@ These rules always apply, even when the skill isn't loaded:
 - `@Transactional` only on the service method the controller calls:
   `rollbackFor = Throwable.class` on create/update/delete, `readOnly = true` on reads.
 - Database access only through `JpaRepository`; stored procedures are the only exception.
+- Related entities: map both sides and load the root with a join fetch; navigate the
+  collection in Java instead of calling a repository for the children.
 - Services return entities; the controller converts them with the VO's static `de(entity)`.
 - No blank lines inside functions. No line break after `=`, in a condition, in a
   ternary or in `?:`. Every endpoint starts with `log.info("Class.method(args)")`.
@@ -131,6 +133,7 @@ Commit the `CLAUDE.md` so the whole team gets it.
 | Transactions | `@Transactional` only on the service method the controller (or cron) calls. Create/update/delete: `rollbackFor = Throwable.class`. Reads: `readOnly = true` only |
 | Called services | No `@Transactional` and never save. They build and validate entities inside the caller's transaction |
 | Saving | Only the entry method saves, once per root entity, with `repository.save`. Related entities are persisted by Hibernate cascade |
+| Related entities | Map both sides (`@ManyToOne` + `@JoinColumn` on the child, `@OneToMany(mappedBy)` on the parent), load the root with `left join fetch` or `@EntityGraph`, and work on the collection in Java. No repository method just to fetch the children of an entity already loaded |
 | Database access | Only through `JpaRepository` (derived queries, JPQL `@Query`, `@Modifying` for bulk updates). No `JdbcTemplate` or plain JDBC. The only exception: stored procedures in `procedures/` |
 | VOs | Java `record`s. Conversion is a static `de(entity)` method in the VO itself (returns `null` for `null`), plus `deLista(list)` for collections. No mapper classes |
 | Errors | Throw `ResponseStatusException` with a **message code** (`"exemplo.nao.encontrado"`), never text. The advice resolves it from `mensagens.properties` |
@@ -253,6 +256,8 @@ Estas regras valem sempre, mesmo quando a skill não for carregada:
 - `@Transactional` só no método do service chamado pelo controller:
   `rollbackFor = Throwable.class` em criar/editar/excluir, `readOnly = true` em leituras.
 - Acesso a banco só via `JpaRepository`; stored procedures são a única exceção.
+- Entidades relacionadas: mapeie os dois lados e carregue a raiz com join fetch; navegue
+  pela coleção em Java em vez de chamar um repository para os filhos.
 - Services devolvem entidades; o controller converte com o `de(entidade)` estático do VO.
 - Sem linha em branco dentro de função. Sem quebra de linha depois do `=`, em condição,
   em ternário ou em `?:`. Todo endpoint começa com `log.info("Classe.metodo(args)")`.
@@ -289,6 +294,7 @@ Faça commit do `CLAUDE.md` para o time inteiro ter as regras.
 | Transações | `@Transactional` só no método do service chamado pelo controller (ou cron). Criar/editar/excluir: `rollbackFor = Throwable.class`. Leitura: só `readOnly = true` |
 | Services chamados | Sem `@Transactional` e nunca salvam. Montam e validam entidades dentro da transação de quem chamou |
 | Salvar | Só o método de entrada salva, uma vez por entidade raiz, com `repository.save`. Entidades relacionadas vão pelo cascade do Hibernate |
+| Entidades relacionadas | Mapeie os dois lados (`@ManyToOne` + `@JoinColumn` no filho, `@OneToMany(mappedBy)` no pai), carregue a raiz com `left join fetch` ou `@EntityGraph` e trabalhe na coleção em Java. Nada de método de repository só para buscar os filhos de uma entidade já carregada |
 | Acesso a banco | Só via `JpaRepository` (query derivada, `@Query` em JPQL, `@Modifying` para update em lote). Sem `JdbcTemplate` nem JDBC puro. Única exceção: stored procedures em `procedures/` |
 | VOs | `record`s do Java. A conversão é um método estático `de(entidade)` no próprio VO (devolve `null` para `null`), mais `deLista(lista)` para coleções. Sem classes de mapper |
 | Erros | Lançar `ResponseStatusException` com **código de mensagem** (`"exemplo.nao.encontrado"`), nunca texto. O advice resolve pelo `mensagens.properties` |
