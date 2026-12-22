@@ -1,6 +1,6 @@
 ---
 name: spring-api-patterns
-description: Conventions for Spring Boot REST APIs in Java or Kotlin. Use whenever writing, editing, fixing, refactoring or reviewing code in a Spring API (controllers, services, repositories, entities, VOs/DTOs, scheduled jobs, configuration), not only when creating new ones. Covers package layout and shared libraries (@EntityScan, scanBasePackages), @Transactional only on service entry methods, JpaRepository-only data access with bidirectional mappings and join fetch, services returning entities, record VOs with a static de(entity), constant-first equals (CONSTANT.equals(value)) with enum-typed VO fields instead of String + .name(), class-Javadoc-only comments, an info log in every endpoint, no blank lines inside functions and no line breaks after =, in conditions, ternaries or Elvis, early return instead of if/else. Works in English and Portuguese, so also use for "criar endpoint", "corrigir bug no service", "refatorar", "nova entidade", "job agendado", "em que pacote fica essa classe".
+description: Conventions for Spring Boot REST APIs in Java or Kotlin. Use whenever writing, editing, fixing, refactoring or reviewing code in a Spring API (controllers, services, repositories, entities, VOs/DTOs, scheduled jobs, config), not only when creating it. Covers package layout and shared libraries, @Transactional only on service entry methods, JpaRepository-only access with bidirectional mappings and join fetch, services returning entities, record VOs with de(entity) and enum-typed fields, CONSTANT.equals(value) comparisons, class-Javadoc-only comments, an info log per endpoint, formatting (no blank lines in functions, no line breaks in =, conditions, ternary or Elvis), early return, and for loops instead of streams for side effects. Also for Portuguese requests: "criar endpoint", "corrigir bug no service", "refatorar", "nova entidade", "job agendado".
 ---
 
 # Spring API patterns
@@ -133,6 +133,26 @@ private fun existeNomeDuplicado(nome: String, idAtual: Long?): Boolean {
 ```
 
 `if/else` stays only where both branches keep going in the same method and neither ends it.
+
+### Loops and streams
+
+**Use a stream only for a transformation whose result is the point**: a value the method returns or assigns, built with `filter`, `map`, `collect`/`toList`. Inside a method, when the work is a side effect (adding to a list, changing entities, calling another service), use a plain `for`.
+
+```java
+public List<Exemplo> listarAtivos(List<Exemplo> exemplos) {
+    return exemplos.stream()
+        .filter(exemplo -> Boolean.TRUE.equals(exemplo.getAtivo()))
+        .toList();
+}
+
+for (ItemExemploVO itemVO : itensVO) {
+    exemplo.getItens().add(montarItem(exemplo, itemVO));
+}
+```
+
+- No `forEach` with side effects (`lista.forEach(item -> outraLista.add(...))`, `.forEach(service::processar)`): write the `for`.
+- No stream built just to feed another collection or to run a loop body with several statements.
+- When a stream gets long or needs a multi-line lambda, it's a sign to use a `for` or extract a method.
 
 ## Before writing code
 
