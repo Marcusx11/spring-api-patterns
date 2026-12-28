@@ -126,6 +126,7 @@ Interfaces extending **`JpaRepository`**, with the `Repository` suffix. The enti
 - **Delete:** `repository.delete(entity)` after loading it, so a missing id becomes a `404` in the service.
 - **Queries:** a derived query while the name stays readable (`existsByNomeIgnoreCaseAndIdNot`). When it doesn't, `@Query` in JPQL, with named parameters and a method name that states the intent (`buscarPorFiltros`, where an optional filter becomes `:param is null or ...`).
 - **Bulk update:** allowed as a `@Modifying` `@Query` method in the same repository (`inativarSemAtualizacaoDesde`), when changing many rows one entity at a time would make no sense. For a single record, prefer `save`.
+- **Paginated queries:** always Spring Data's `org.springframework.data.domain.Pageable` in and `Page<T>` out. The controller receives `Pageable` as a parameter (Spring builds it from `page`, `size` and `sort` in the query string), passes it through the service, and the repository method takes it as its last parameter and returns `Page<Entity>`. No `page`/`size` parameters of your own, no `LIMIT`/`OFFSET` written in the query, no `subList` over a full list, and no custom page VO: the response is `Page<VO>`, built with `page.map(XxxVO::de)`.
 
 #### Related entities: map both sides, fetch once
 
