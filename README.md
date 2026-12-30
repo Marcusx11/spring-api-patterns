@@ -136,6 +136,7 @@ Commit the `CLAUDE.md` so the whole team gets it.
 | Saving | Only the entry method saves, once per root entity, with `repository.save`. Related entities are persisted by Hibernate cascade |
 | Related entities | Map both sides (`@ManyToOne` + `@JoinColumn` on the child, `@OneToMany(mappedBy)` on the parent), load the root with `left join fetch` or `@EntityGraph`, and work on the collection in Java. No repository method just to fetch the children of an entity already loaded |
 | Database access | Only through `JpaRepository` (derived queries, JPQL `@Query`, `@Modifying` for bulk updates). No `JdbcTemplate` or plain JDBC. The only exception: stored procedures in `procedures/` |
+| One entity per repository | `XRepository` returns only `X` (`X`, `Optional<X>`, `List<X>`, `Page<X>`, plus `exists`/`count`/`@Modifying` results about `X`). To get `Y`, query `YRepository`, even when filtering by an attribute of `X` |
 | Pagination | Always Spring Data's `Pageable` in and `Page<T>` out: the controller receives `Pageable`, the repository returns `Page<Entity>`, the response is `page.map(XxxVO::de)`. No own `page`/`size` parameters, `LIMIT`/`OFFSET` or in-memory `subList` |
 | VOs | Java `record`s. Conversion is a static `de(entity)` method in the VO itself (returns `null` for `null`), plus `deLista(list)` for collections. No mapper classes |
 | Errors | Throw `ResponseStatusException` with a **message code** (`"exemplo.nao.encontrado"`), never text. The advice resolves it from `mensagens.properties` |
@@ -299,6 +300,7 @@ Faça commit do `CLAUDE.md` para o time inteiro ter as regras.
 | Salvar | Só o método de entrada salva, uma vez por entidade raiz, com `repository.save`. Entidades relacionadas vão pelo cascade do Hibernate |
 | Entidades relacionadas | Mapeie os dois lados (`@ManyToOne` + `@JoinColumn` no filho, `@OneToMany(mappedBy)` no pai), carregue a raiz com `left join fetch` ou `@EntityGraph` e trabalhe na coleção em Java. Nada de método de repository só para buscar os filhos de uma entidade já carregada |
 | Acesso a banco | Só via `JpaRepository` (query derivada, `@Query` em JPQL, `@Modifying` para update em lote). Sem `JdbcTemplate` nem JDBC puro. Única exceção: stored procedures em `procedures/` |
+| Uma entidade por repository | `XRepository` devolve só `X` (`X`, `Optional<X>`, `List<X>`, `Page<X>`, além dos resultados de `exists`/`count`/`@Modifying` sobre `X`). Para obter `Y`, consulte o `YRepository`, mesmo filtrando por um atributo de `X` |
 | Paginação | Sempre o `Pageable` do Spring Data na entrada e `Page<T>` na saída: o controller recebe `Pageable`, o repository devolve `Page<Entidade>`, a resposta é `page.map(XxxVO::de)`. Nada de parâmetros `page`/`size` próprios, `LIMIT`/`OFFSET` ou `subList` em memória |
 | VOs | `record`s do Java. A conversão é um método estático `de(entidade)` no próprio VO (devolve `null` para `null`), mais `deLista(lista)` para coleções. Sem classes de mapper |
 | Erros | Lançar `ResponseStatusException` com **código de mensagem** (`"exemplo.nao.encontrado"`), nunca texto. O advice resolve pelo `mensagens.properties` |

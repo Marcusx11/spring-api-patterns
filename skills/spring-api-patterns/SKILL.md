@@ -1,6 +1,6 @@
 ---
 name: spring-api-patterns
-description: Conventions for Spring Boot REST APIs in Java or Kotlin. Use whenever writing, editing, fixing, refactoring or reviewing code in a Spring API (controllers, services, repositories, entities, VOs/DTOs, scheduled jobs, config), not only when creating it. Covers package layout and shared libraries, @Transactional only on service entry methods, JpaRepository-only access with bidirectional mappings, join fetch and Pageable/Page pagination, services returning entities, record VOs with de(entity) and enum-typed fields, CONSTANT.equals(value) comparisons, class-Javadoc-only comments, an info log per endpoint, formatting (no blank lines in functions, no line breaks in =, conditions, ternary or Elvis), early return, and for loops instead of streams for side effects. Also for Portuguese requests: "criar endpoint", "corrigir bug no service", "refatorar", "nova entidade", "job agendado".
+description: Conventions for Spring Boot REST APIs in Java or Kotlin. Use whenever writing, editing, fixing, refactoring or reviewing code in a Spring API (controllers, services, repositories, entities, VOs/DTOs, scheduled jobs, config), not only when creating it. Covers package layout and shared libraries, @Transactional only on service entry methods, JpaRepository-only access (each repository returns only its own entity) with bidirectional mappings, join fetch and Pageable/Page pagination, services returning entities, record VOs with de(entity) and enum-typed fields, CONSTANT.equals(value) comparisons, class-Javadoc-only comments, an info log per endpoint, formatting (no blank lines in functions, no line breaks in =, conditions, ternary or Elvis), early return, and for loops instead of streams for side effects. Also for Portuguese requests: "criar endpoint", "corrigir bug no service", "refatorar", "nova entidade", "job agendado".
 ---
 
 # Spring API patterns
@@ -180,7 +180,7 @@ Every package sits directly under the application's base package (the main class
 ├── entity/        JPA entities, ONLY if there is no entity library
 ├── interceptor/   HandlerInterceptor (authentication, auditing)
 ├── procedures/    stored procedure calls (SimpleJdbcCall): the only JDBC allowed
-├── repository/    JpaRepository interfaces: the only way to reach the database; related entities come by join fetch, not extra queries; pagination only with Pageable → Page<T>
+├── repository/    JpaRepository interfaces, each returning only its own entity: the only way to reach the database; related entities come by join fetch, not extra queries; pagination only with Pageable → Page<T>
 ├── service/       business rules; @Transactional only on entry methods (writes: rollbackFor = Throwable.class; reads: readOnly = true)
 ├── vo/ or dto/    API input and output records (one name per project), each with a static de(entity)
 └── <Name>Application.java

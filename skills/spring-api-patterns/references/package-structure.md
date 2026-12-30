@@ -120,6 +120,8 @@ Example: [procedures/ConsultaSituacaoExemploProcedure.java](../examples/api/exem
 ### `repository`
 Interfaces extending **`JpaRepository`**, with the `Repository` suffix. The entities they use may come from the entity library.
 
+**Each repository returns only its own entity.** `XRepository extends JpaRepository<X, Long>` returns `X`, `Optional<X>`, `List<X>` or `Page<X>`, plus the `boolean` of an `exists`, the `long` of a `count` and the `int` of a `@Modifying` update, all about `X`. It never returns another entity, a field of another entity or a projection of it. To get `Y`, the query goes in `YRepository`, even when the filter is an attribute of `X`: the items of the examples with a given name are `ItemExemploRepository.findByExemploNome(nome)`, never a `select i from ItemExemplo i ...` inside `ExemploRepository`. And when `X` is already loaded, reach `Y` through `x.getYs()` instead of a new query (see [Related entities](#related-entities-map-both-sides-fetch-once)).
+
 **All database access goes through a `JpaRepository`.** Don't use `JdbcTemplate`, `NamedParameterJdbcTemplate`, a hand-built `EntityManager` query or plain JDBC to read or write data, even for a single query. The one exception is calling stored procedures, which lives in [`procedures`](#procedures).
 
 - **Insert and update:** load or build the entity, change it, and call `repository.save(entity)`. Call `save` explicitly on an update too, even though the entity is managed. Only the service entry method saves, once per root entity; related entities go by cascade (see [Transactions and saving](#transactions-and-saving)).
